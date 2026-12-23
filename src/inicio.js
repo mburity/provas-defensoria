@@ -5,6 +5,7 @@ const { app } = require('electron');
 const fs = require('fs'), path = require('path');
 const { maior, lerEstado, gravarEstado } = require('./versoes');
 const { BASE } = require('./base');
+const { SITE } = require('./site');
 
 if (process.env.PROVAS_DADOS) app.setPath('userData', process.env.PROVAS_DADOS);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -12,6 +13,8 @@ else {
   const pasta = path.join(app.getPath('userData'), 'codigo'), estado = lerEstado(pasta), instalada = app.getVersion();
   const gravar = () => { try { gravarEstado(pasta, estado); } catch { /* sem disco, segue com o que tem */ } };
   const descartar = () => { estado.ruins = [...estado.ruins, estado.versao].slice(-10); estado.versao = null; estado.tentativas = 0; gravar(); };
+  // Instalador de outra cópia do app: o que foi baixado da cópia anterior não vale mais.
+  if (estado.site !== SITE) { estado.versao = null; estado.tentativas = 0; estado.ruins = []; estado.site = SITE; gravar(); }
   if (estado.versao && (!maior(estado.versao, instalada) || !fs.existsSync(path.join(pasta, estado.versao, 'main.js')))) { estado.versao = null; estado.tentativas = 0; gravar(); }
   if (estado.versao && estado.tentativas >= 3) descartar();
   const baixada = estado.versao;

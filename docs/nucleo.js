@@ -1,4 +1,4 @@
-window.Nucleo = { versao: '0.4.0' };
+window.Nucleo = { versao: '0.4.1' };
 (function (module) {
 'use strict';
 // Leitura de provas e gabaritos em PDF. Funções puras, sem acesso a disco.

@@ -3,6 +3,9 @@
 const fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'), saida = path.join(raiz, 'docs'), de = (...p) => path.join(raiz, ...p), para = (...p) => path.join(saida, ...p);
 const { version: versao } = require('../package.json');
+// Em uma cópia do repositório, o app precisa buscar atualizações no endereço da cópia.
+let dono = null; try { dono = require('child_process').execSync('git remote get-url origin', { cwd: raiz, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().match(/([^/:]+)\/([^/]+?)(?:\.git)?$/); } catch { /* sem git, não dá para conferir */ }
+if (dono) { const certo = `https://${dono[1]}.github.io/${dono[2]}/`.toLowerCase(); if (require('../src/site').SITE.toLowerCase() !== certo) throw new Error(`Troque o endereço em src/site.js por ${certo}`); }
 const lib = path.dirname(require.resolve('pdfjs-dist/package.json'));
 fs.rmSync(saida, { recursive: true, force: true }); fs.mkdirSync(para('pdfjs'), { recursive: true });
 for (const f of ['app.js', 'nota.js', 'estilo.css', 'fonte.woff2', 'fonte-LICENCA.txt']) fs.copyFileSync(de('src/tela', f), para(f));

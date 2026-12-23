@@ -2,10 +2,11 @@
 // Procura uma versão nova no site do app, confere e guarda para a próxima abertura. Sem internet, nada muda.
 const { net } = require('electron');
 const fs = require('fs'), path = require('path'), { createHash } = require('crypto');
+const { SITE: PUBLICADO } = require('./site');
 const { VERSAO, maior, lerEstado, gravarEstado } = require('./versoes');
 
 const local = process.env.PROVAS_SITE; // só para testes, e só neste computador
-const SITE = local && /^http:\/\/127\.0\.0\.1:\d+\//.test(local) ? local : 'https://mburity.github.io/provas-defensoria/';
+const SITE = local && /^http:\/\/127\.0\.0\.1:\d+\//.test(local) ? local : PUBLICADO;
 const NOME = /^(?!.*\.\.)[a-zA-Z0-9][\w.-]*(\/[a-zA-Z0-9][\w.-]*)*$/;
 
 async function baixar(arquivo) {
@@ -20,7 +21,7 @@ async function procurar() {
   const estado = lerEstado(pasta);
   if (!VERSAO.test(v.versao) || !maior(v.versao, atual) || estado.ruins.includes(v.versao)) return null;
   if (!(v.base <= base)) return { versao: v.versao, instalador: true };
-  if (estado.versao === v.versao) return { versao: v.versao };
+  if (estado.versao === v.versao && fs.existsSync(path.join(pasta, v.versao, 'main.js'))) return { versao: v.versao };
 
   const bytes = await baixar('pc/codigo.json');
   if (createHash('sha256').update(bytes).digest('hex') !== v.sha256) throw new Error('Arquivo diferente do anunciado.');

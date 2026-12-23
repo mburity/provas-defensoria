@@ -14,6 +14,21 @@ Limpar os dados do navegador apaga suas provas. Use "Salvar cópia" na tela inic
 
 O instalador é usado uma vez. Depois disso, cada vez que abre, o app procura uma versão nova no GitHub Pages deste repositório, baixa e passa a usá-la na abertura seguinte. Provas e respostas não são tocadas. Se uma versão nova não abrir, o app volta sozinho para a do instalador.
 
+## Fazer a sua própria versão
+
+Com uma cópia sua do repositório, você muda o app como quiser sem afetar o original, e o seu app passa a se atualizar pela sua cópia. O Claude faz quase tudo:
+
+1. Crie uma conta em github.com e, nesta página, clique em **Fork** e em **Create fork**.
+2. Na sua cópia, abra **Settings**, depois **Pages**. Em **Branch**, escolha `main` e `/docs`, e salve.
+3. Ainda na sua cópia, abra **Actions** e clique no botão que libera os workflows.
+4. No Claude Code, conecte o seu GitHub, abra a sua cópia e peça: "Leia o CLAUDE.md e prepare esta cópia para ser minha".
+5. Quando ele terminar, abra **Actions**, **Gerar instalador**, **Run workflow**. Em alguns minutos, a página da execução mostra o instalador para baixar.
+6. Instale por cima do que você já tem. Suas provas e respostas continuam.
+
+Daí em diante, peça mudanças ao Claude em português comum. Quando ele publicar, o app se atualiza sozinho. Só repita os passos 5 e 6 se o Claude avisar que a mudança precisa de instalador novo.
+
+A sua cópia é pública. Não coloque nela provas, respostas nem dados pessoais.
+
 ## Para desenvolver
 
 ```

@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const VERSAO = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 const maior = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] > y[k]; return false; };
 function lerEstado(pasta) {
-  try { const e = JSON.parse(fs.readFileSync(path.join(pasta, 'estado.json'), 'utf8')); return { versao: VERSAO.test(e.versao) ? e.versao : null, tentativas: Number(e.tentativas) || 0, ruins: Array.isArray(e.ruins) ? e.ruins : [] }; } catch { return { versao: null, tentativas: 0, ruins: [] }; }
+  try { const e = JSON.parse(fs.readFileSync(path.join(pasta, 'estado.json'), 'utf8')); return { versao: VERSAO.test(e.versao) ? e.versao : null, site: typeof e.site === 'string' ? e.site : null, tentativas: Number(e.tentativas) || 0, ruins: Array.isArray(e.ruins) ? e.ruins : [] }; } catch { return { versao: null, site: null, tentativas: 0, ruins: [] }; }
 }
 function gravarEstado(pasta, e) {
   fs.mkdirSync(pasta, { recursive: true });
