@@ -1,0 +1,42 @@
+{
+  "name": "provas-defensoria",
+  "productName": "Provas da Defensoria",
+  "version": "0.3.0",
+  "description": "Provas objetivas da Defensoria com correção e desempenho por microtema",
+  "author": "Provas da Defensoria",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win dir --x64 -c.directories.output=dist-win && makensis -DVERSAO=$npm_package_version -DORIGEM=../dist-win/win-unpacked -DSAIDA=../dist-win/Instalar-Provas-da-Defensoria.exe build/instalador.nsi",
+    "web": "node web/montar.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  },
+  "build": {
+    "appId": "br.provasdefensoria.app",
+    "files": [
+      "src/**/*",
+      "!node_modules/@napi-rs/**",
+      "!node_modules/pdfjs-dist/{build,web,types,image_decoders}/**",
+      "!node_modules/pdfjs-dist/legacy/{web,image_decoders}/**",
+      "!node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker,pdf.sandbox,pdf.renderer}.mjs",
+      "!node_modules/pdfjs-dist/legacy/build/{pdf.sandbox,pdf.renderer}.min.mjs",
+      "!**/*.{map,d.mts,d.ts}"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "build/icon.ico"
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ]
+  },
+  "private": true
+}

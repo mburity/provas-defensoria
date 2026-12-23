@@ -1,0 +1,5 @@
+node_modules/
+dist*/
+*.pdf
+dados.json*
+copia-provas-*.json
