@@ -1,0 +1,39 @@
+PROVAS DA DEFENSORIA
+
+App para resolver provas objetivas da Defensoria. Você solta o PDF da prova e
+o do gabarito, e ele corrige, compara com a nota de corte e mostra em quais
+microtemas você mais erra.
+
+Precisa de Windows 10 ou 11 de 64 bits. Não precisa instalar nada para usar.
+
+1. ABRIR
+   a) Clique com o botão direito no .zip e escolha "Extrair tudo". Guarde a
+      pasta em um lugar fixo, como Documentos.
+   b) Abra "Abrir Provas da Defensoria".
+   c) Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais
+      informações" e em "Executar assim mesmo". O aviso aparece porque o app
+      não tem assinatura paga.
+   d) O app cria um ícone na área de trabalho. Use esse ícone daí em diante.
+
+2. COLOCAR AS PROVAS DE TESTE
+   No app, clique em "Escolher PDFs" e selecione "5-provas-de-teste.json",
+   que está nesta pasta. Depois, use o mesmo botão para as suas provas em PDF.
+
+3. MUDAR O APP COM O CLAUDE
+   a) Instale o aplicativo do Claude para computador e entre na sua conta.
+      A área "Code" exige um plano pago do Claude (Pro ou superior).
+   b) Abra "Code", escolha "Local" e depois esta pasta, em "Open folder".
+   c) Peça em português comum. Por exemplo:
+      "Coloque um cronômetro no treino."
+      "Crie 10 questões inéditas de Execução Penal no estilo FGV."
+   d) Quando ele terminar, feche e abra o app para ver a mudança.
+   Se algo ficar ruim, peça: "Volte para a versão anterior."
+
+SUAS PROVAS E RESPOSTAS
+   Ficam guardadas no Windows, fora desta pasta. Não somem quando você fecha
+   o app nem quando o Claude muda o código. De vez em quando, use "Salvar
+   cópia" na tela inicial.
+
+NÃO MEXA
+   A pasta "programa" é o motor do app. A pasta "copias" guarda as versões
+   anteriores.

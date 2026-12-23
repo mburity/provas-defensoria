@@ -1,0 +1,50 @@
+name: Gerar pasta editável
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: npm ci
+      - run: npx electron-builder --win dir --x64 -c.directories.output=dist-win
+      - run: npm run pasta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Provas-da-Defensoria-pasta
+          path: dist-pasta
+  testar-no-windows:
+    needs: montar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Provas-da-Defensoria-pasta
+          path: baixada
+      - name: Abrir, criar o ícone, mudar o código e reabrir
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $raiz = Join-Path $env:USERPROFILE 'Documents\Pasta de teste ção'
+          Copy-Item 'baixada\Provas da Defensoria' $raiz -Recurse
+          function Abrir { Start-Process (Join-Path $raiz 'Abrir Provas da Defensoria.exe'); Start-Sleep 15 }
+          function Fechar { Get-Process 'Provas da Defensoria' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
+          function Estado { Get-Content (Join-Path $raiz 'copias\estado.json') -Raw | ConvertFrom-Json }
+          Abrir
+          $e = Estado; $e | Format-List
+          if (-not $e.boa) { throw 'A tela não terminou de abrir.' }
+          $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Provas da Defensoria.lnk'
+          if (-not (Test-Path $lnk)) { throw 'O ícone não foi criado.' }
+          $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk); "$($s.TargetPath) | $($s.IconLocation)"
+          if ($s.TargetPath -ne (Join-Path $raiz 'Abrir Provas da Defensoria.exe')) { throw 'O ícone aponta para outro lugar.' }
+          Fechar
+          Add-Content (Join-Path $raiz 'app\src\tela\app.js') '// mudança'
+          Start-Process $lnk; Start-Sleep 15
+          $n = Estado; if ($n.boa -eq $e.boa) { throw 'A mudança não entrou.' }
+          Fechar
+          & (Join-Path $raiz 'testar.cmd'); if ($LASTEXITCODE) { throw 'Os testes falharam.' }

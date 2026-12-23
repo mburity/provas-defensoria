@@ -3,7 +3,6 @@ const { app, BrowserWindow, ipcMain, session, clipboard } = require('electron');
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { lerArquivos } = require('./leitor');
 const { classificarTodas, TAXONOMIA } = require('./classificador');
-const { procurar } = require('./atualizar');
 
 // Quem chama este arquivo é inicio.js, que escolhe a versão do código e define globalThis.Provas.
 const { versao, deuCerto } = globalThis.Provas;
@@ -30,7 +29,7 @@ function salvar(d) {
 
 const responder = (nome, fn) => ipcMain.handle(nome, async (_e, ...a) => { try { return { ok: true, valor: await fn(...a) }; } catch (e) { return { ok: false, erro: e.message }; } });
 responder('carregar', () => ({ dados: carregar(), taxonomia: TAXONOMIA, versao }));
-responder('pronto', () => { deuCerto(); if (!novidade) novidade = procurar().then((v) => { if (v && janela) janela.webContents.send('atualizacao', v); }, () => { novidade = null; }); });
+responder('pronto', () => { deuCerto(); if (globalThis.Provas.atualiza !== false && !novidade) novidade = require('./atualizar').procurar().then((v) => { if (v && janela) janela.webContents.send('atualizacao', v); }, () => { novidade = null; }); });
 responder('reiniciar', () => { app.relaunch(); app.quit(); });
 ipcMain.on('salvar', (e, d) => { try { salvar(d); e.returnValue = null; } catch (x) { e.returnValue = x.message; } });
 responder('ler', async (arquivos) => {

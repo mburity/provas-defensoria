@@ -11,6 +11,7 @@
     "dist": "electron-builder --win dir --x64 -c.directories.output=dist-win && makensis -DVERSAO=$npm_package_version -DORIGEM=../dist-win/win-unpacked -DSAIDA=../dist-win/Instalar-Provas-da-Defensoria.exe build/instalador.nsi",
     "web": "node web/montar.js",
     "publicar": "node web/publicar.js publicar",
+    "pasta": "node pasta/montar.js",
     "voltar": "node web/publicar.js voltar"
   },
   "devDependencies": {
