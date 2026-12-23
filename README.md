@@ -14,20 +14,16 @@ Limpar os dados do navegador apaga suas provas. Use "Salvar cópia" na tela inic
 
 O instalador é usado uma vez. Depois disso, cada vez que abre, o app procura uma versão nova no GitHub Pages deste repositório, baixa e passa a usá-la na abertura seguinte. Provas e respostas não são tocadas. Se uma versão nova não abrir, o app volta sozinho para a do instalador.
 
-## Fazer a sua própria versão
+## Melhorar o app com o Claude
 
-Com uma cópia sua do repositório, você muda o app como quiser sem afetar o original, e o seu app passa a se atualizar pela sua cópia. O Claude faz quase tudo:
+Duas ou mais pessoas podem melhorar este mesmo app. O que uma publica chega a todas: no Chrome ao abrir a página, no Windows ao abrir o app. As provas e as respostas de cada pessoa ficam só no computador dela.
 
-1. Crie uma conta em github.com e, nesta página, clique em **Fork** e em **Create fork**.
-2. Na sua cópia, abra **Settings**, depois **Pages**. Em **Branch**, escolha `main` e `/docs`, e salve.
-3. Ainda na sua cópia, abra **Actions** e clique no botão que libera os workflows.
-4. No Claude Code, conecte o seu GitHub, abra a sua cópia e peça: "Leia o CLAUDE.md e prepare esta cópia para ser minha".
-5. Quando ele terminar, abra **Actions**, **Gerar instalador**, **Run workflow**. Em alguns minutos, a página da execução mostra o instalador para baixar.
-6. Instale por cima do que você já tem. Suas provas e respostas continuam.
+1. Crie uma conta em github.com e aceite o convite de quem cuida deste repositório.
+2. No Claude Code, conecte o seu GitHub e abra este repositório.
+3. Peça a mudança em português comum, por exemplo: "Coloque um cronômetro no treino e publique".
+4. Se algo der errado, peça: "Volte para a versão anterior".
 
-Daí em diante, peça mudanças ao Claude em português comum. Quando ele publicar, o app se atualiza sozinho. Só repita os passos 5 e 6 se o Claude avisar que a mudança precisa de instalador novo.
-
-A sua cópia é pública. Não coloque nela provas, respostas nem dados pessoais.
+O repositório é público. Não coloque nele provas, respostas nem dados pessoais.
 
 ## Para desenvolver
 
@@ -48,7 +44,7 @@ npm run dist     # gera o instalador do Windows (precisa do makensis)
 
 ## Para publicar uma versão
 
-Aumente `version` em `package.json`, rode `npm run web` e envie para `main`. O site muda na hora e o app de computador se atualiza sozinho. Só é preciso um instalador novo quando mudam o Electron, o pdf.js, `src/inicio.js` ou o que ele usa. Nesse caso, aumente `BASE` em `src/base.js`.
+`npm run publicar -- "o que mudou"` aumenta a versão, gera o site, testa e envia. `npm run voltar -- 0.4.1` republica uma versão antiga. Só é preciso um instalador novo nos casos listados no [CLAUDE.md](CLAUDE.md); ele sai em Actions, "Gerar instalador", ou com `npm run dist`.
 
 ## Limites
 

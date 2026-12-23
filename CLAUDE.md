@@ -1,27 +1,45 @@
 # Provas da Defensoria
 
-App de provas objetivas para Chrome (site em `docs/`, publicado pelo GitHub Pages) e Windows (Electron). As telas são as mesmas nos dois. A pessoa pode ser leiga: responda em português simples, faça a parte técnica por ela e peça um passo de cada vez.
+App de provas objetivas para Chrome (site em `docs/`, no GitHub Pages) e Windows (Electron). As telas são as mesmas nos dois. Mais de uma pessoa melhora este mesmo app, e o que vai para `main` chega a todas. Quem pede pode ser leigo: responda em português simples e faça a parte técnica por ele.
 
-## Preparar uma cópia (fork)
+## Onde fica cada parte
 
-1. Em `src/site.js`, troque o endereço por `https://<usuário>.github.io/<repositório>/`. Sem isso, o app continua recebendo as atualizações do original. `npm run web` recusa o endereço errado.
-2. Aumente `version` em `package.json`, publique (abaixo) e confira se o GitHub Pages está ligado em `main`, pasta `/docs`: `<endereço>/pc/versao.json` deve mostrar a versão nova.
-3. Peça à pessoa para gerar o instalador uma vez, em Actions, "Gerar instalador", e instalar por cima.
+| Para mudar | Arquivo |
+|---|---|
+| Telas, botões e textos | `src/tela/app.js`, `src/tela/estilo.css` |
+| Nota, corte, desempenho, leitura de pacotes e cópias | `src/tela/nota.js` |
+| Leitura dos PDFs e reconhecimento da banca | `src/leitor.js` |
+| Matérias, microtemas e palavras-chave | `src/classificador.js` |
+| Gravação dos dados no Windows | `src/main.js`, `src/preload.js` |
+| Gravação dos dados no Chrome | `web/ponte.js` |
+| Atualização do app do Windows | `src/atualizar.js`, `src/versoes.js`, `src/inicio.js` |
+| Questões inéditas | `pacotes/` |
 
-## Mudar e publicar
+`docs/` é gerado. Nunca edite ali.
 
-1. `npm ci`, faça a mudança em `src/` ou `web/`. Nunca edite `docs/`: é gerado.
-2. Aumente `version` em `package.json`. Sem isso, o app do Windows não percebe a mudança.
-3. `npm run web` e depois `npm test`.
-4. Abra o app e veja a mudança funcionando (`npm start` ou `docs/` num servidor local).
-5. Commit com `src/` e `docs/` juntos, e push em `main`. O site muda em minutos e o app do Windows baixa a versão nova ao abrir.
+## Mudar, testar e publicar
 
-Precisa de instalador novo só quando mudam o Electron, o pdf.js, `build/`, `src/inicio.js`, `src/versoes.js`, `src/base.js` ou `src/site.js`. Se o código novo não funciona com o instalador antigo, aumente também `BASE` em `src/base.js`: o app avisa a pessoa em vez de baixar.
+1. `git pull` e `npm ci` (só na primeira vez).
+2. Faça a mudança em `src/` ou `web/`.
+3. Teste: `npm test`, depois `npm run web` e `npx http-server docs` (ou `npm start`, com tela) e use a parte que mudou.
+4. `npm run publicar -- "o que mudou"`. Um comando só: junta com o que a outra pessoa publicou, aumenta a versão, gera `docs/`, testa e envia para `main`.
+
+Se a sessão não puder enviar para `main`, aumente `version` em `package.json`, rode `npm run web`, abra um pull request e, com o sim da pessoa, junte.
+
+Mudança que troca ou tira algo que já existe afeta todos: diga isso a quem pediu antes de publicar.
+
+## Voltar a uma versão anterior
+
+`npm run voltar -- 0.4.1` republica o código daquela versão com um número maior. O número precisa subir, senão o app do Windows ignora. As versões estão em `git log --oneline`. Se uma versão nem chegar a abrir no Windows, o app volta sozinho para a do instalador depois de 3 tentativas.
+
+## Quando precisa de instalador novo
+
+Só se mudarem o Electron, o pdf.js, `build/`, `src/inicio.js`, `src/versoes.js`, `src/base.js` ou `src/site.js`. Gere em Actions, "Gerar instalador", ou com `npm run dist`. Se o código novo não funciona com o instalador antigo, aumente `BASE` em `src/base.js`: o app avisa em vez de baixar.
 
 ## Cuidados
 
 - O repositório é público: nada de provas em PDF, respostas, nomes, e-mails ou senhas.
-- Os dados da pessoa ficam em `%APPDATA%\Provas da Defensoria` (Windows) ou no IndexedDB (Chrome). Mudança no formato precisa continuar lendo o formato antigo.
-- Microtemas novos entram em `src/classificador.js`. Não renomeie os que existem: as provas guardadas usam esses nomes.
-- Questões inéditas são pacotes JSON como os de `pacotes/`, conferidos por `lerPacote` em `src/tela/nota.js`. Confira lei e tese antes de escrever.
-- Quem controla a conta do GitHub controla o que o app baixa. Recomende verificação em duas etapas.
+- Os dados de cada pessoa ficam em `%APPDATA%\Provas da Defensoria` (Windows) ou no IndexedDB (Chrome). Se mudar o formato, continue lendo o antigo.
+- Não renomeie microtemas: as provas guardadas usam esses nomes.
+- Pacotes de inéditas são conferidos por `lerPacote`. Confira lei e tese antes de escrever.
+- Quem publica aqui muda o app de todos. Recomende verificação em duas etapas no GitHub.

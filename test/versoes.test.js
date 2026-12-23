@@ -11,3 +11,7 @@ t('a atualização publicada em docs/ é a do código atual', () => {
   a.equal(v.versao, require('../package.json').version); a.equal(c.versao, v.versao); a.equal(createHash('sha256').update(ler('docs/pc/codigo.json')).digest('hex'), v.sha256);
   for (const f of ['main.js', 'atualizar.js', 'versoes.js', 'tela/app.js', 'tela/index.html']) a.equal(Buffer.from(c.arquivos[f], 'base64').toString(), ler('src/' + f).toString(), 'rode npm run web: ' + f);
 });
+t('nenhum arquivo do app tem erro de sintaxe', () => {
+  const raiz = path.join(__dirname, '..');
+  for (const d of ['src', 'src/tela', 'web']) for (const f of fs.readdirSync(path.join(raiz, d))) if (f.endsWith('.js')) require('node:child_process').execFileSync(process.execPath, ['--check', path.join(raiz, d, f)], { stdio: 'pipe' });
+});
