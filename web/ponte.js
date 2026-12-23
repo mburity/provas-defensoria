@@ -23,7 +23,7 @@
       if (!await unicaAba()) throw new Error('o app já está aberto em outra aba. Feche a outra e recarregue esta.');
       navigator.storage?.persist?.().catch(() => {});
       const d = await usar('dados', 'readonly', (s) => s.get('tudo'));
-      return { dados: d || { v: 1, provas: [], tentativas: [], treinos: [], recuperado: false }, taxonomia: TAXONOMIA };
+      return { dados: d || { v: 1, provas: [], tentativas: [], treinos: [], recuperado: false }, taxonomia: TAXONOMIA, versao: window.Nucleo.versao };
     },
     salvar(d) {
       const novo = !pendente; pendente = structuredClone({ v: 1, provas: d.provas, tentativas: d.tentativas, treinos: d.treinos });

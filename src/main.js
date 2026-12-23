@@ -3,14 +3,14 @@ const { app, BrowserWindow, ipcMain, session, clipboard } = require('electron');
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { lerArquivos } = require('./leitor');
 const { classificarTodas, TAXONOMIA } = require('./classificador');
+const { procurar } = require('./atualizar');
 
-if (process.env.PROVAS_DADOS) app.setPath('userData', process.env.PROVAS_DADOS);
-const unica = app.requestSingleInstanceLock();
-if (!unica) app.quit();
+// Quem chama este arquivo é inicio.js, que escolhe a versão do código e define globalThis.Provas.
+const { versao, deuCerto } = globalThis.Provas;
 const pasta = () => app.getPath('userData');
 const arqDados = () => path.join(pasta(), 'dados.json');
 const arqPdf = (id) => { if (!/^[a-z0-9-]{4,40}$/.test(id)) throw new Error('Identificador inválido.'); return path.join(pasta(), 'pdfs', id + '.pdf'); };
-let janela;
+let janela, novidade;
 
 function carregar() {
   let falhou = false;
@@ -29,7 +29,9 @@ function salvar(d) {
 }
 
 const responder = (nome, fn) => ipcMain.handle(nome, async (_e, ...a) => { try { return { ok: true, valor: await fn(...a) }; } catch (e) { return { ok: false, erro: e.message }; } });
-responder('carregar', () => ({ dados: carregar(), taxonomia: TAXONOMIA, versao: app.getVersion() }));
+responder('carregar', () => ({ dados: carregar(), taxonomia: TAXONOMIA, versao }));
+responder('pronto', () => { deuCerto(); if (!novidade) novidade = procurar().then((v) => { if (v && janela) janela.webContents.send('atualizacao', v); }, () => { novidade = null; }); });
+responder('reiniciar', () => { app.relaunch(); app.quit(); });
 ipcMain.on('salvar', (e, d) => { try { salvar(d); e.returnValue = null; } catch (x) { e.returnValue = x.message; } });
 responder('ler', async (arquivos) => {
   if (!Array.isArray(arquivos) || !arquivos.length || arquivos.length > 6) throw new Error('Solte de 1 a 6 arquivos PDF por vez.');
@@ -55,5 +57,5 @@ function abrir() {
   janela.loadFile(path.join(__dirname, 'tela', 'index.html'));
 }
 app.on('second-instance', () => { if (janela) { if (janela.isMinimized()) janela.restore(); janela.focus(); } });
-if (unica) app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false)); abrir(); });
+app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false)); abrir(); });
 app.on('window-all-closed', () => app.quit());

@@ -1,4 +1,4 @@
-window.Nucleo = {};
+window.Nucleo = { versao: '0.4.0' };
 (function (module) {
 'use strict';
 // Leitura de provas e gabaritos em PDF. Funções puras, sem acesso a disco.
@@ -8,7 +8,7 @@ async function carregarPdfjs() {
   if (!pdfjs && globalThis.pdfjsWeb) { pdfjs = globalThis.pdfjsWeb.lib; carregarPdfjs.base = globalThis.pdfjsWeb.base; }
   if (!pdfjs) {
     const path = require('path'), { pathToFileURL } = require('url');
-    const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
+    const base = globalThis.Provas?.pdfjs || path.dirname(require.resolve('pdfjs-dist/package.json')); // o código baixado usa o pdf.js do instalador
     globalThis.pdfjsWorker = await import(pathToFileURL(path.join(base, 'legacy/build/pdf.worker.min.mjs')).href);
     pdfjs = await import(pathToFileURL(path.join(base, 'legacy/build/pdf.min.mjs')).href);
     carregarPdfjs.base = base;
@@ -466,7 +466,14 @@ Regime geral|Benefícios|beneficio de prestacao continuada|\\bloas\\b;;auxilio-d
 Regime geral|Custeio e segurados|salario de contribuicao;;custeio;;regime geral de previdencia|\\brgps\\b;;contribuic(?:ao|oes) (?:previdenciaria|socia)`,
 'Filosofia e Sociologia Jurídica': `
 Filosofia e Sociologia|Filosofia do Direito|kelsen|dworkin|alexy|\\bhart\\b|rawls|habermas|kant\\b|aristoteles;;jusnaturalis|positivismo juridico|pos-positivis;;filosofia do direito;;teoria pura
-Filosofia e Sociologia|Sociologia Jurídica|sociologia;;weber|durkheim|marx\\b|bourdieu|foucault|boaventura;;pluralismo juridico`,
+Filosofia e Sociologia|Sociologia Jurídica|sociologia;;weber|durkheim|marx\\b|bourdieu|foucault|boaventura;;pluralismo juridico
+Ciência política|Teoria do Estado e formas de governo|formas? de governo;;sistemas? de governo|presidencialismo|parlamentarismo;;elementos (?:constitutivos )?do estado`,
+'Direito Ambiental e Agrário': `
+Ambiental|Meio ambiente|\\blicenciamento ambiental|codigo florestal|12\\.651;;area de preservacao permanente|reserva legal;;poluidor.pagador|usuario.pagador
+Agrário|Política agrária e reforma agrária|reforma agraria|8\\.629;;arrendamento rural|parceria (?:rural|agricola)|estatuto da terra;;titulo de dominio`,
+'Medicina Legal': `
+Medicina legal|Lesões e instrumentos|medicina legal|medico.legal;;perfurocortante|cortocontundente|perfurocontundente;;eletroplessao|fulguracao
+Medicina legal|Sexologia forense|sexologia forense;;abortamento`,
 };
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const REGRAS = Object.entries(BASE).flatMap(([materia, txt]) => txt.trim().split('\n').map((l) => {
@@ -478,7 +485,7 @@ const TAXONOMIA = Object.fromEntries(Object.keys(BASE).map((m) => [m, REGRAS.fil
 const TITULOS = [
   [/processua?l? penal|processo penal/, 'Direito Processual Penal'], [/execuc(?:ao|oes) pena/, 'Execução Penal'], [/criminologia/, 'Criminologia'], [/legislacao penal|direito penal|^penal/, 'Direito Penal'],
   [/processua?l? civil|processo civil|tutela coletiva|difusos/, 'Direito Processual Civil'], [/consumidor/, 'Direito do Consumidor'], [/empresaria|comercial/, 'Direito Empresarial'], [/crianca|adolescente|infancia|idos/, 'Direito da Criança, do Adolescente e do Idoso'],
-  [/direitos humanos/, 'Direitos Humanos'], [/institucion|defensoria publica/, 'Princípios Institucionais da Defensoria'], [/previdenciari/, 'Direito Previdenciário'], [/filosofia|sociologia/, 'Filosofia e Sociologia Jurídica'], [/portugu/, 'Língua Portuguesa'],
+  [/direitos humanos/, 'Direitos Humanos'], [/institucion|defensoria publica/, 'Princípios Institucionais da Defensoria'], [/previdenciari/, 'Direito Previdenciário'], [/filosofia|sociologia/, 'Filosofia e Sociologia Jurídica'], [/ambiental|agrari/, 'Direito Ambiental e Agrário'], [/medicina legal/, 'Medicina Legal'], [/portugu/, 'Língua Portuguesa'],
   [/constitucional|tributari|financeiro/, 'Direito Constitucional'], [/administrativo|urbanistic/, 'Direito Administrativo'], [/civil/, 'Direito Civil'],
 ];
 // Um título com duas matérias ("Criança e Princípios Institucionais") não decide sozinho.

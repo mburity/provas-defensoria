@@ -13,3 +13,10 @@ t('recusa pacote com defeito', () => { a.throws(muda((d) => { d.questoes[1].gaba
 t('pedido lista os temas em que mais perde', () => { const d = { provas: [ce], tentativas: [{ provaId: 'p1', fim: 1, respostas: { 1: 'E' }, tempos: {} }], treinos: [] }; a.match(N.pedidoDeQuestoes(d, 'Cebraspe'), /no estilo Cebraspe[\s\S]*- Direito Penal: MDireito Penal \(acertei 0 de 3\)/); a.equal(N.pedidoDeQuestoes({ provas: [], tentativas: [], treinos: [] }), null); });
 t('cópia de segurança vai e volta', () => { const d = { provas: [ce], tentativas: [{ provaId: 'p1-x', respostas: {} }], treinos: [] }; ce.id = 'p1-x'; assertCopia(d); });
 function assertCopia(d) { const v = N.lerCopia(N.fazerCopia(d)); a.deepEqual(v.provas, JSON.parse(JSON.stringify(d.provas))); a.equal(N.lerCopia(texto), null); a.throws(() => N.lerCopia(N.fazerCopia({ ...d, provas: [] })), /incompleta/); }
+const pronta = () => ({ tipo: 'provas-prontas', versao: 1, provas: [{ id: 'dpe-xx-2020', nome: 'DPE-XX 2020', banca: 'FGV', formato: 'ME', horas: 5, regras: { certa: 1, errada: 0 }, corte: null, pdf: 'JVBERg==', questoes: [{ n: 1, enunciado: 'E', materia: 'Direito Penal', microtema: 'Furto e roubo', alternativas: { A: 'a', B: 'b' }, gabarito: 'B', pagina: 2 }, { n: 2, enunciado: 'E', materia: 'Direito Civil', microtema: 'Posse', alternativas: {}, gabarito: '*', pagina: 2 }] }] });
+t('lê provas prontas e confere cada questão', () => {
+  const ler = (f) => { const d = pronta(); f(d); return () => N.lerProvas(JSON.stringify(d), TAXONOMIA); };
+  const [{ prova, pdf }] = ler(() => {})(); a.equal(prova.origem, 'prova'); a.equal(prova.questoes[0].tema, 'Parte especial'); a.equal(pdf, 'JVBERg==');
+  a.equal(N.lerProvas(texto, TAXONOMIA), null); a.equal(N.lerProvas('{', TAXONOMIA), null);
+  a.throws(ler((d) => { d.provas[0].questoes[0].gabarito = 'C'; }), /gabarito da questão 1/); a.throws(ler((d) => { d.provas[0].id = '../x'; }), /incompletos/); a.throws(ler((d) => { d.provas[0].questoes[1].microtema = 'x'; }), /questão 2/);
+});

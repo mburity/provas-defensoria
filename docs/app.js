@@ -1,6 +1,6 @@
 'use strict';
-const { corrigir, situacao, desempenho, ultimasRespostas, lerGabaritoDigitado, lerPacote, pedidoDeQuestoes, fazerCopia, lerCopia } = window.Nota;
-let D, TAX, tela = { nome: 'inicio' }, relogio = null;
+const { corrigir, situacao, desempenho, ultimasRespostas, lerGabaritoDigitado, lerPacote, lerProvas, pedidoDeQuestoes, fazerCopia, lerCopia } = window.Nota;
+let D, TAX, versao, nova = null, tela = { nome: 'inicio' }, relogio = null;
 const raiz = document.getElementById('raiz');
 const BANCAS = ['FCC', 'Cebraspe', 'FGV', 'VUNESP', 'Outra'];
 function h(tag, at, ...fil) {
@@ -45,16 +45,25 @@ async function receber(files) {
   } catch (e) { ir('inicio'); avisar(e.message); }
 }
 async function receberPacotes(files) {
-  let novas = 0; const falhas = [];
+  let novas = 0, chegaram = 0, repetidas = 0; const falhas = [];
   for (const f of files) try {
     const texto = await f.text(), copia = lerCopia(texto);
     if (copia) { if (await restaurar(copia)) return; continue; }
+    const prontas = lerProvas(texto, TAX);
+    if (prontas) {
+      for (const { prova: p, pdf } of prontas) {
+        if (prova(p.id)) { repetidas++; continue; }
+        D.provas.push(p); if (!salvar()) { D.provas.pop(); return; } chegaram++;
+        if (pdf) await window.app.guardarPdf(p.id, Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0))).catch(() => falhas.push(`${p.nome}: não consegui guardar o PDF original.`));
+      }
+      continue;
+    }
     const p = lerPacote(texto, TAX);
     if (D.provas.some((x) => x.id === p.id)) throw new Error('Este pacote já está no app.');
     D.provas.push(p); if (!salvar()) { D.provas.pop(); return; } novas += p.questoes.length;
   } catch (e) { falhas.push(`${f.name}: ${e.message}`); }
-  if (novas) ir('questoes', { f: { ...SEM_FILTRO, origem: 'inedita' } });
-  avisar([novas ? `${plural(novas, 'questão inédita adicionada', 'questões inéditas adicionadas')}.` : '', ...falhas].filter(Boolean).join(' '));
+  if (chegaram) ir('inicio'); else if (novas) ir('questoes', { f: { ...SEM_FILTRO, origem: 'inedita' } });
+  avisar([chegaram ? `${plural(chegaram, 'prova adicionada', 'provas adicionadas')}.` : '', repetidas ? `${plural(repetidas, 'prova já estava', 'provas já estavam')} no app.` : '', novas ? `${plural(novas, 'questão inédita adicionada', 'questões inéditas adicionadas')}.` : '', ...falhas].filter(Boolean).join(' '));
 }
 async function restaurar(copia) {
   if ((D.provas.length || D.treinos.length) && !await perguntar('Restaurar a cópia?', `A cópia tem ${plural(copia.provas.length, 'prova ou pacote', 'provas ou pacotes')} e substitui tudo o que está no app agora.`, 'Restaurar')) return false;
@@ -76,12 +85,13 @@ const TELAS = {
     const ps = D.provas.filter((p) => p.origem === 'prova' && (!filtroB || p.banca === filtroB)).sort((a, b) => b.criada - a.criada);
     const usadas = [...new Set(D.provas.filter((p) => !inedita(p)).map((p) => p.banca))], pacs = D.provas.filter(inedita), pri = desempenho(D).prioridades[0];
     return [topo('inicio'),
+      nova && h('div.novidade', { id: 'novidade', role: 'status' }, h('span', {}, `A versão ${nova} está pronta.`), h('button.btn', { id: 'reiniciar', onclick: () => window.app.reiniciar().catch((e) => avisar(e.message)) }, 'Reiniciar e atualizar'), h('span.peq', {}, 'Ou continue: ela entra sozinha na próxima vez que você abrir o app.')),
       h('section.solta', {}, h('div', {}, h('h1', {}, 'Solte a prova e o gabarito aqui'), h('p', {}, 'O app lê os PDFs, reconhece a banca e monta a prova para você marcar.'), h('button.btn.am', { id: 'escolher', onclick: escolher }, 'Escolher PDFs')), h('div.bolhas', { 'aria-hidden': 'true' }, [...PAD].map((c) => h(c === '1' ? 'i.on' : 'i')))),
       h('div.corpo', {}, h('div.larga', {}, h('div.fila', { style: 'justify-content:space-between' }, h('h2', {}, 'Suas provas'), usadas.length > 1 && chips([['', 'Todas'], ...usadas.map((b) => [b, b])], filtroB, (v) => { filtroB = v; pintar(); }, 'Banca')),
         ps.length ? ps.map(linhaProva) : h('p.vazio', {}, 'Nenhuma prova por aqui ainda. Baixe o caderno de prova e o gabarito definitivo no site da banca e solte os dois juntos.'),
           pacs.length > 0 && [h('h2', { style: 'margin-top:36px' }, 'Questões inéditas'), h('p.mut', { style: 'margin-top:4px' }, 'Escritas por IA para treino. Não entram na nota de corte.'), pacs.map((p) => h('div.linha', {}, h('div.a', {}, h('strong', {}, p.nome), h('br'), h('span.mut', {}, `Estilo ${p.banca === 'Outra' ? 'livre' : p.banca}, ${plural(p.questoes.length, 'questão', 'questões')}`)), h('div.fila', { style: 'gap:4px' }, h('button.lnk', { onclick: () => treinar(p.questoes.map((q) => ({ p, q }))) }, 'Treinar'), h('button.lnk', { onclick: () => apagar(p), 'aria-label': 'Excluir ' + p.nome }, 'Excluir'))))],
           h('p.mut.peq', { style: 'margin-top:36px' }, window.app.web ? 'Seus dados ficam só neste navegador. Se você limpar os dados do Chrome, eles se perdem, então salve uma cópia de vez em quando.' : 'Seus dados ficam só neste computador.'),
-          h('div.fila', { style: 'gap:4px' }, D.provas.length > 0 && h('button.lnk', { id: 'copia', onclick: baixarCopia }, 'Salvar cópia'), h('button.lnk', { onclick: escolher }, 'Restaurar cópia'))),
+          h('div.fila', { style: 'gap:4px' }, D.provas.length > 0 && h('button.lnk', { id: 'copia', onclick: baixarCopia }, 'Salvar cópia'), h('button.lnk', { onclick: escolher }, 'Restaurar cópia')), versao && h('p.mut.peq', { id: 'versao-app', style: 'margin-top:8px' }, 'Versão ' + versao)),
         pri && h('aside.lado.am', {}, h('h2', {}, 'Estude primeiro: ' + pri.nome), h('p', { style: 'margin:12px 0 16px' }, `${pri.materia}. Você acertou ${pri.certa} de ${pri.n}.`), h('div.fila', {}, h('button.btn.cl', { onclick: () => ir('questoes', { f: { ...SEM_FILTRO, materia: pri.materia, micro: pri.nome } }) }, 'Treinar este tema'))))];
   },
   conferir: telaConferir, resolver: telaResolver, resultado: telaResultado, desempenho: telaDesempenho, questoes: telaQuestoes, treino: telaTreino,
@@ -228,4 +238,6 @@ addEventListener('dragleave', () => { if (--prof <= 0) { prof = 0; document.body
 addEventListener('dragover', (e) => e.preventDefault());
 addEventListener('drop', (e) => { e.preventDefault(); prof = 0; document.body.classList.remove('arrasta'); receber([...e.dataTransfer.files]); });
 addEventListener('beforeunload', () => { if (relogio) { relogio.passo(); salvar(); } });
-window.app.carregar().then((r) => { D = r.dados; TAX = r.taxonomia; pintar(); if (D.recuperado) avisar('O arquivo de dados estava danificado. Usei a última cópia boa que encontrei.'); }).catch((e) => avisar('Não consegui abrir seus dados: ' + e.message));
+window.app.carregar().then((r) => { D = r.dados; TAX = r.taxonomia; versao = r.versao; pintar(); window.app.pronto?.(); if (D.recuperado) avisar('O arquivo de dados estava danificado. Usei a última cópia boa que encontrei.'); }).catch((e) => avisar('Não consegui abrir seus dados: ' + e.message));
+// Só no app do PC: main.js avisa quando a versão nova já está guardada.
+window.app.aoAtualizar?.((v) => { if (v.instalador) return avisar(`A versão ${v.versao} precisa de um instalador novo.`); nova = v.versao; if (D && tela.nome === 'inicio') pintar(); });

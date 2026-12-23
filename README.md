@@ -10,6 +10,10 @@ Abra o endereço do GitHub Pages deste repositório. Para ter um ícone na área
 
 Limpar os dados do navegador apaga suas provas. Use "Salvar cópia" na tela inicial.
 
+## No Windows
+
+O instalador é usado uma vez. Depois disso, cada vez que abre, o app procura uma versão nova no GitHub Pages deste repositório, baixa e passa a usá-la na abertura seguinte. Provas e respostas não são tocadas. Se uma versão nova não abrir, o app volta sozinho para a do instalador.
+
 ## Para desenvolver
 
 ```
@@ -23,8 +27,13 @@ npm run dist     # gera o instalador do Windows (precisa do makensis)
 - `src/leitor.js`: lê provas e gabaritos em PDF
 - `src/classificador.js`: sugere matéria e microtema por palavras-chave
 - `src/tela/`: telas, correção e desempenho
+- `src/inicio.js`, `src/atualizar.js`: escolhem e baixam a versão do app de computador
 - `web/`: o que muda no navegador
 - `pacotes/`: questões inéditas escritas por IA, para soltar no app
+
+## Para publicar uma versão
+
+Aumente `version` em `package.json`, rode `npm run web` e envie para `main`. O site muda na hora e o app de computador se atualiza sozinho. Só é preciso um instalador novo quando mudam o Electron, o pdf.js, `src/inicio.js` ou o que ele usa. Nesse caso, aumente `BASE` em `src/base.js`.
 
 ## Limites
 

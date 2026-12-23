@@ -6,7 +6,7 @@ async function carregarPdfjs() {
   if (!pdfjs && globalThis.pdfjsWeb) { pdfjs = globalThis.pdfjsWeb.lib; carregarPdfjs.base = globalThis.pdfjsWeb.base; }
   if (!pdfjs) {
     const path = require('path'), { pathToFileURL } = require('url');
-    const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
+    const base = globalThis.Provas?.pdfjs || path.dirname(require.resolve('pdfjs-dist/package.json')); // o código baixado usa o pdf.js do instalador
     globalThis.pdfjsWorker = await import(pathToFileURL(path.join(base, 'legacy/build/pdf.worker.min.mjs')).href);
     pdfjs = await import(pathToFileURL(path.join(base, 'legacy/build/pdf.min.mjs')).href);
     carregarPdfjs.base = base;

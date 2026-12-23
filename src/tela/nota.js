@@ -70,6 +70,25 @@
     });
     return { id: d.id, nome: d.nome.trim(), banca: d.banca, formato: d.formato, horas: null, regras: { certa: 1, errada: 0 }, corte: null, minBloco: null, questoes, criada: Date.now(), origem: 'inedita' };
   }
+  // Provas já conferidas, com gabarito, microtemas e PDF. Entram ao lado das que já existem.
+  function lerProvas(texto, taxonomia) {
+    let d; try { d = JSON.parse(texto.replace(/^\uFEFF/, '')); } catch { return null; }
+    if (!d || d.tipo !== 'provas-prontas') return null;
+    if (d.versao !== 1) throw new Error('Este arquivo precisa de uma versão mais nova do app.');
+    const txt = (v) => typeof v === 'string' && v.trim().length > 0, num = (v) => typeof v === 'number' && v >= 0;
+    if (!Array.isArray(d.provas) || !d.provas.length) throw new Error('O arquivo não tem nenhuma prova.');
+    return d.provas.map((p) => {
+      const falha = (m) => { throw new Error(`${txt(p?.nome) ? p.nome : 'Prova sem nome'}: ${m}.`); };
+      if (!p || !/^[a-z0-9-]{4,40}$/.test(p.id) || !txt(p.nome) || !['FCC', 'Cebraspe', 'FGV', 'VUNESP', 'Outra'].includes(p.banca) || !['CE', 'ME'].includes(p.formato) || !(p.horas > 0) || !num(p.regras?.certa) || !num(p.regras?.errada) || !Array.isArray(p.questoes) || !p.questoes.length) falha('dados incompletos');
+      const questoes = p.questoes.map((q, k) => {
+        const t = (Object.hasOwn(taxonomia, q.materia) ? taxonomia[q.materia] : []).find((m) => m.microtema === q.microtema);
+        if (q.n !== k + 1 || !txt(q.enunciado) || !t) falha(`questão ${k + 1} com defeito`);
+        if (!(p.formato === 'CE' ? /^[CE*]$/ : /^[A-E*]$/).test(q.gabarito) || (p.formato === 'ME' && q.gabarito !== '*' && !txt(q.alternativas?.[q.gabarito]))) falha(`gabarito da questão ${k + 1} inválido`);
+        return { ...q, tema: t.tema, duvida: false };
+      });
+      return { prova: { id: p.id, nome: p.nome.trim(), banca: p.banca, formato: p.formato, horas: p.horas, regras: { certa: p.regras.certa, errada: p.regras.errada }, corte: num(p.corte) ? p.corte : null, minBloco: null, questoes, criada: Date.now(), origem: 'prova' }, pdf: txt(p.pdf) ? p.pdf : null };
+    });
+  }
   // Texto que a pessoa cola na conversa para pedir questões dos temas em que mais perde.
   function pedidoDeQuestoes(dados, banca) {
     const p = desempenho(dados, banca).prioridades;
@@ -86,5 +105,5 @@
     if (!ok) throw new Error('A cópia está incompleta ou é de outra versão do app.');
     return { v: 1, provas: d.provas, tentativas: d.tentativas, treinos: d.treinos };
   }
-  Object.assign(alvo, { fazerCopia, lerCopia, lerPacote, pedidoDeQuestoes, corrigir, situacao, desempenho, ultimasRespostas, lerGabaritoDigitado });
+  Object.assign(alvo, { fazerCopia, lerCopia, lerPacote, lerProvas, pedidoDeQuestoes, corrigir, situacao, desempenho, ultimasRespostas, lerGabaritoDigitado });
 })(typeof module === 'object' && module.exports ? module.exports : (window.Nota = {}));
